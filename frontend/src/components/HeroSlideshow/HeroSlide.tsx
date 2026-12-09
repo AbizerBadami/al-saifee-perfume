@@ -1,49 +1,48 @@
-// HeroSlide.tsx — renders a single slide in the carousel.
-// Uses CSS modules (HeroSlide.module.css) — no global styles touched.
+// HeroSlide.tsx — renders an individual editorial split-stage slide.
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import styles from './HeroSlide.module.css';
 import { HeroSlideData } from './types';
 
 interface Props {
   slide: HeroSlideData;
-  /** Whether this slide is currently the active/visible one */
+  index: number;
   active: boolean;
-  /** Used to give each bg image the correct loading priority */
   priority: boolean;
 }
 
-export const HeroSlide: React.FC<Props> = ({ slide, active, priority }) => {
+export const HeroSlide: React.FC<Props> = ({ slide, index, active, priority }) => {
+  const HeadingTag = index === 0 ? 'h1' : 'h2';
+
   return (
     <div
-      className={styles.slide}
+      className={`${styles.slide}${active ? ' ' + styles.active : ''}`}
       role="group"
       aria-roledescription="slide"
-      aria-label={slide.heading}
+      aria-label={`${index + 1}: ${slide.heading}`}
       aria-hidden={!active}
     >
-      {/* Background image layer */}
-      <div className={styles.bg}>
-        <img
-          src={slide.image}
-          alt={slide.imageAlt}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchPriority={priority ? 'high' : 'low'}
-          referrerPolicy="no-referrer"
-          decoding="async"
-        />
-        <div className={styles.scrim} aria-hidden="true" />
-      </div>
-
-      {/* Copy panel */}
+      {/* Left: Editorial copy column */}
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>{slide.eyebrow}</p>
-        <h1 className={styles.heading}>{slide.heading}</h1>
+        <p className={styles.eyebrow}>
+          <span className={styles.eyebrowLine} aria-hidden="true" />
+          {slide.eyebrow}
+        </p>
+
+        <HeadingTag className={styles.heading}>{slide.heading}</HeadingTag>
+
         <p className={styles.sub}>{slide.subheading}</p>
+
         <div className={styles.ctaRow}>
-          <Link to={slide.ctaTo} className={styles.ctaPrimary} tabIndex={active ? 0 : -1}>
-            {slide.ctaLabel}
+          <Link
+            to={slide.ctaTo}
+            className={styles.ctaPrimary}
+            tabIndex={active ? 0 : -1}
+          >
+            <span>{slide.ctaLabel}</span>
+            <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
           </Link>
           {slide.ctaSecondaryLabel && slide.ctaSecondaryTo && (
             <Link
@@ -54,6 +53,21 @@ export const HeroSlide: React.FC<Props> = ({ slide, active, priority }) => {
               {slide.ctaSecondaryLabel}
             </Link>
           )}
+        </div>
+      </div>
+
+      {/* Right: Unobstructed editorial product showcase */}
+      <div className={styles.mediaWrap}>
+        <div className={styles.mediaFrame}>
+          <img
+            src={slide.image}
+            alt={slide.imageAlt}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : 'low'}
+            referrerPolicy="no-referrer"
+            decoding="async"
+          />
+          <div className={styles.mediaVignette} aria-hidden="true" />
         </div>
       </div>
     </div>

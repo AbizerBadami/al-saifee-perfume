@@ -1,6 +1,6 @@
-// useCarousel.ts — custom hook for the HeroSlideshow
-// Handles: auto-advance, pause-on-hover/focus, pointer-drag,
-// keyboard navigation, and reduced-motion opt-out.
+// useCarousel.ts — custom hook for HeroSlideshow
+// Handles: auto-advance (resetting timer on manual nav), pause-on-hover/focus,
+// swipe/drag without hijacking clicks, keyboard Left/Right navigation, and reduced-motion.
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { SLIDE_INTERVAL_MS } from './constants';
@@ -15,25 +15,22 @@ export interface UseCarouselReturn {
   prev: () => void;
   pause: () => void;
   resume: () => void;
-  /** Bind to the slide container for drag/swipe support */
+  onKeyDown: (e: React.KeyboardEvent) => void;
   dragHandlers: {
     onPointerDown: (e: React.PointerEvent) => void;
-    onPointerMove: (e: React.PointerEvent) => void;
     onPointerUp: (e: React.PointerEvent) => void;
-    onPointerLeave: (e: React.PointerEvent) => void;
+    onPointerCancel: () => void;
   };
 }
 
-const DRAG_THRESHOLD = 50; // px to register as a swipe
+const DRAG_THRESHOLD = 45;
 
 export function useCarousel(total: number): UseCarouselReturn {
   const [current, setCurrent] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const paused = useRef(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const dragStart = useRef<number | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const dragStart = useRef<{ x: number; y: number } | null>(null);
 
-  // Detect prefers-reduced-motion
   const reducedMotion =
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -41,8 +38,8 @@ export function useCarousel(total: number): UseCarouselReturn {
 
   const goTo = useCallback(
     (index: number) => {
-      const next = ((index % total) + total) % total;
-      setCurrent(next);
+      const target = ((index % total) + total) % total;
+      setCurrent(target);
       if (!reducedMotion) {
         setIsAnimating(true);
         setTimeout(() => setIsAnimating(false), 500);
@@ -54,56 +51,56 @@ export function useCarousel(total: number): UseCarouselReturn {
   const next = useCallback(() => goTo(current + 1), [goTo, current]);
   const prev = useCallback(() => goTo(current - 1), [goTo, current]);
 
-  const pause = useCallback(() => {
-    paused.current = true;
-  }, []);
+  const pause = useCallback(() => setIsPaused(true), []);
+  const resume = useCallback(() => setIsPaused(false), []);
 
-  const resume = useCallback(() => {
-    paused.current = false;
-  }, []);
-
-  // Auto-advance
+  // Auto-advance — resets cleanly whenever `current` or `isPaused` changes
   useEffect(() => {
-    if (reducedMotion) return; // respect user preference
-    intervalRef.current = setInterval(() => {
-      if (!paused.current) {
-        setCurrent((c) => (c + 1) % total);
-      }
+    if (reducedMotion || isPaused || total <= 1) return;
+    const id = setTimeout(() => {
+      setCurrent((c) => (c + 1) % total);
     }, SLIDE_INTERVAL_MS);
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [total, reducedMotion]);
+    return () => clearTimeout(id);
+  }, [current, isPaused, total, reducedMotion]);
 
-  // Drag / swipe handlers
-  const onPointerDown = useCallback((e: React.PointerEvent) => {
-    dragStart.current = e.clientX;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    paused.current = true;
-  }, []);
-
-  const onPointerMove = useCallback((_e: React.PointerEvent) => {
-    // We only need start → end delta; no live tracking needed
-  }, []);
-
-  const onPointerUp = useCallback(
-    (e: React.PointerEvent) => {
-      if (dragStart.current === null) return;
-      const delta = e.clientX - dragStart.current;
-      dragStart.current = null;
-      paused.current = false;
-      if (Math.abs(delta) >= DRAG_THRESHOLD) {
-        delta < 0 ? next() : prev();
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prev();
       }
     },
     [next, prev],
   );
 
-  const onPointerLeave = useCallback((e: React.PointerEvent) => {
-    if (dragStart.current !== null && e.buttons === 0) {
+  // Swipe handlers without setPointerCapture so links/buttons always remain clickable
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, button')) {
       dragStart.current = null;
-      paused.current = false;
+      return;
     }
+    dragStart.current = { x: e.clientX, y: e.clientY };
+  }, []);
+
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent) => {
+      if (!dragStart.current) return;
+      const dx = e.clientX - dragStart.current.x;
+      const dy = e.clientY - dragStart.current.y;
+      dragStart.current = null;
+      if (Math.abs(dx) >= DRAG_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+        dx < 0 ? next() : prev();
+      }
+    },
+    [next, prev],
+  );
+
+  const onPointerCancel = useCallback(() => {
+    dragStart.current = null;
   }, []);
 
   return {
@@ -116,6 +113,7 @@ export function useCarousel(total: number): UseCarouselReturn {
     prev,
     pause,
     resume,
-    dragHandlers: { onPointerDown, onPointerMove, onPointerUp, onPointerLeave },
+    onKeyDown,
+    dragHandlers: { onPointerDown, onPointerUp, onPointerCancel },
   };
 }
