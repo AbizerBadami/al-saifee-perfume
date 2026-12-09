@@ -27,7 +27,7 @@ const SAMPLE_PHOTOS = [
   'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&q=80&w=800',
-  'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?auto=format&fit=crop&q=80&w=800',
+  'https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&q=80&w=800',
   'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&q=80&w=800'
 ];
 
@@ -1184,7 +1184,7 @@ export const AdminDashboard: React.FC = () => {
 
                 {imageError && <p className="alert alert-error" role="alert" style={{ marginBottom: '0.75rem' }}>{imageError}</p>}
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', alignItems: 'center' }}>
+                <div className={styles.formGrid} style={{ marginTop: 0, alignItems: 'center' }}>
                   <label
                     style={{
                       background: 'var(--accent-soft)',
@@ -1315,7 +1315,7 @@ export const AdminDashboard: React.FC = () => {
               <button type="button" onClick={() => setShippingModalOrder(null)} aria-label="Close modal"><FiX /></button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: '0.88rem', marginBottom: '1.25rem' }}>
+            <div className={styles.formGrid} style={{ marginTop: 0, marginBottom: '1.25rem', fontSize: '0.88rem' }}>
               <div>
                 <span className="muted" style={{ fontSize: '0.75rem' }}>Recipient Name</span>
                 <div style={{ fontWeight: 600, marginTop: '0.2rem' }}>{shippingModalOrder.customerName}</div>

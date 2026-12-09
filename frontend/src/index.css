@@ -131,6 +131,7 @@ html, body {
   font-size: 15.5px;
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

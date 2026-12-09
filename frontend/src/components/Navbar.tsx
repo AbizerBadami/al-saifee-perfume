@@ -22,8 +22,10 @@ export const Navbar: React.FC = () => {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!isMobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
   }, [isMobileMenuOpen]);
 
   useEffect(() => {
@@ -112,34 +114,46 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
         </div>
-
-        {isMobileMenuOpen && (
-          <div className={styles.mobileWrap}>
-            <div className={styles.scrim} onClick={() => setIsMobileMenuOpen(false)} aria-hidden="true" />
-            <nav id="mobile-nav" aria-label="Mobile" className={styles.mobileNav}>
-              <form className={styles.mobileSearch} onSubmit={submitSearch} role="search">
-                <label htmlFor="mobile-search" className="sr-only">Search fragrances</label>
-                <input id="mobile-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search fragrances…" />
-                <button type="submit" className="btn btn-primary">Search</button>
-              </form>
-              <Link to="/" className={styles.mobileLink}>Home</Link>
-              <Link to="/shop" className={styles.mobileLink}>Shop all</Link>
-              <Link to="/shop?category=Pure%20Attars" className={styles.mobileLink}>Pure Attars</Link>
-              <Link to="/shop?category=Oud%20Specials" className={styles.mobileLink}>Oud Specials</Link>
-              <Link to="/shop?category=Perfumes" className={styles.mobileLink}>Perfumes</Link>
-              <Link to="/tracking" className={styles.mobileLink}>Track order</Link>
-              {isCustomer ? (
-                <>
-                  <Link to="/wishlist" className={styles.mobileLink}>Wishlist</Link>
-                  <Link to="/account" className={styles.mobileLink}>My account</Link>
-                </>
-              ) : (
-                <Link to="/login" className={styles.mobileLink}>Sign in / Register</Link>
-              )}
-            </nav>
-          </div>
-        )}
       </header>
+
+      {isMobileMenuOpen && (
+        <div className={styles.mobileWrap}>
+          <div className={styles.scrim} onClick={() => setIsMobileMenuOpen(false)} aria-hidden="true" />
+          <nav id="mobile-nav" aria-label="Mobile" className={styles.mobileNav}>
+            <div className={styles.mobileHeader}>
+              <span className={styles.mobileTitle}>Menu</span>
+              <button
+                type="button"
+                className={styles.mobileClose}
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                <FiX aria-hidden="true" />
+              </button>
+            </div>
+            <form className={styles.mobileSearch} onSubmit={submitSearch} role="search">
+              <label htmlFor="mobile-search" className="sr-only">Search fragrances</label>
+              <input id="mobile-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search fragrances…" />
+              <button type="submit" className="btn btn-primary">Search</button>
+            </form>
+            <Link to="/" className={styles.mobileLink}>Home</Link>
+            <Link to="/shop" className={styles.mobileLink}>Shop all</Link>
+            <Link to="/shop?category=Pure%20Attars" className={styles.mobileLink}>Pure Attars</Link>
+            <Link to="/shop?category=Oud%20Specials" className={styles.mobileLink}>Oud Specials</Link>
+            <Link to="/shop?category=Perfumes" className={styles.mobileLink}>Perfumes</Link>
+            <Link to="/tracking" className={styles.mobileLink}>Track order</Link>
+            <Link to="/contact" className={styles.mobileLink}>Contact us</Link>
+            {isCustomer ? (
+              <>
+                <Link to="/wishlist" className={styles.mobileLink}>Wishlist</Link>
+                <Link to="/account" className={styles.mobileLink}>My account</Link>
+              </>
+            ) : (
+              <Link to="/login" className={styles.mobileLink}>Sign in / Register</Link>
+            )}
+          </nav>
+        </div>
+      )}
     </>
   );
 };

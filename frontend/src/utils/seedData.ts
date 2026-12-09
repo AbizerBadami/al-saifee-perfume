@@ -71,7 +71,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     projection: 'Strong Sillage',
     bottleSizes: ['50ml Spray', '100ml Spray'],
     images: [
-      'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?auto=format&fit=crop&q=80&w=800',
+      'https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&q=80&w=800',
       'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&q=80&w=800'
     ],
     isFeatured: true,
@@ -122,7 +122,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     bottleSizes: ['50ml Spray', '100ml Spray'],
     images: [
       'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=800',
-      'https://images.unsplash.com/photo-1615397349754-cfa2066a298e?auto=format&fit=crop&q=80&w=800'
+      'https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&q=80&w=800'
     ],
     isFeatured: true,
     isBestSeller: false,

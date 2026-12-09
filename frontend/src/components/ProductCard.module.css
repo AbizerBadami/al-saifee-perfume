@@ -28,9 +28,15 @@
 .rating { display: flex; align-items: center; gap: 0.3rem; font-size: 0.86rem; font-weight: 600; margin: 0.25rem 0 0; }
 .rating span { color: var(--text-muted); font-weight: 500; }
 .buy { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.6rem; }
-.price { margin: 0; display: flex; align-items: baseline; gap: 0.5rem; }
+.price { margin: 0; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 .price strong { font-size: 1.05rem; }
 .price s { color: var(--text-muted); font-size: 0.85rem; }
 .buy :global(.btn) { min-height: 40px; padding: 0.55rem 1.1rem; font-size: 0.88rem; }
 .low { color: var(--danger); font-size: 0.8rem; font-weight: 650; margin: 0.3rem 0 0; }
 .size { color: var(--text-muted); font-size: 0.79rem; margin: 0.15rem 0 0; }
+@media (max-width: 560px) {
+  .body { padding: 0.85rem; }
+  .title h3 { font-size: 0.98rem; }
+  .buy { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .buy :global(.btn) { width: 100%; justify-content: center; }
+}

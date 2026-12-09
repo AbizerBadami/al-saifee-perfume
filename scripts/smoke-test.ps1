@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Al-Saifee Perfumes — Automated PowerShell Smoke Test Script
 # Tests all critical endpoints against the deployed Cloudflare Worker
 # ============================================================

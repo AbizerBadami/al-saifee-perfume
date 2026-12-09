@@ -255,7 +255,8 @@
 
 @media (max-width: 560px) {
   .track {
-    height: clamp(450px, 72vh, 520px);
+    min-height: 460px;
+    height: clamp(460px, 74svh, 540px);
   }
 
   .hud {

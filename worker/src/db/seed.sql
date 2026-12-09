@@ -33,7 +33,7 @@ VALUES
    '["Golden Amber","Benzoin","Smoky Patchouli"]',
    '12-14 Hours', 'Strong Sillage',
    '["50ml Spray","100ml Spray"]',
-   '["https://images.unsplash.com/photo-1615397349754-cfa2066a298e?auto=format&fit=crop&q=80&w=800","https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&q=80&w=800"]',
+   '["https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&q=80&w=800","https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&q=80&w=800"]',
    1, 0, 4.8, 31),
 
   ('prod-004', 'Jasmine de Grasse & White Musk', 'Elixir de Parfum', 'Artisanal Extracts', 'Floral', 1650, NULL, 30,
@@ -53,7 +53,7 @@ VALUES
    '["Birch Tar","Smoky Amber","Vetiver Root"]',
    '14-18 Hours', 'Dominant & Commanding',
    '["50ml Spray","100ml Spray"]',
-   '["https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=800","https://images.unsplash.com/photo-1615397349754-cfa2066a298e?auto=format&fit=crop&q=80&w=800"]',
+   '["https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&q=80&w=800","https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&q=80&w=800"]',
    1, 0, 4.9, 24),
 
   ('prod-006', 'Oasis Citrus & Mint Water', 'Pure Cologne Intense', 'Perfumes', 'Fresh', 1250, NULL, 40,
