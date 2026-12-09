@@ -41,8 +41,9 @@ type AuthKind = 'admin' | 'customer' | 'none';
 
 async function apiFetch<T>(path: string, options: RequestInit = {}, auth: AuthKind = 'admin'): Promise<T> {
   const token = auth === 'admin' ? getToken() : auth === 'customer' ? getCustomerToken() : null;
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...((options.headers as Record<string, string>) || {}),
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -74,7 +75,7 @@ async function apiFetch<T>(path: string, options: RequestInit = {}, auth: AuthKi
 import type { Product, Order, Review, StoreSettings, Customer } from '../types';
 
 export const productsAPI = {
-  list: () => apiFetch<{ products: Product[]; total: number }>('/products', {}, 'none'),
+  list: (limit = 100) => apiFetch<{ products: Product[]; total: number }>(`/products?limit=${limit}`, {}, 'none'),
   get: (id: string) => apiFetch<{ product: Product }>(`/products/${encodeURIComponent(id)}`, {}, 'none'),
   create: (data: Partial<Product>) => apiFetch<{ product: Product }>('/products', { method: 'POST', body: JSON.stringify(data) }),
   update: (id: string, data: Partial<Product>) => apiFetch<{ product: Product }>(`/products/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -128,6 +129,53 @@ export const authAPI = {
   login: (email: string, password: string) =>
     apiFetch<{ success: boolean; token: string; admin: unknown }>(`/auth/login`, { method: 'POST', body: JSON.stringify({ email, password }) }),
   me: () => apiFetch<{ id: string; email: string; isAdmin: boolean }>('/auth/me'),
+};
+
+export interface MediaObject {
+  key: string;
+  url: string;
+  size: number;
+  etag: string;
+  uploaded: string;
+  contentType: string;
+}
+
+export const mediaAPI = {
+  upload: (file: File, folder: 'products' | 'hero' | 'collections' | 'general' = 'products') => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', folder);
+    return apiFetch<{ key: string; url: string; size: number; contentType: string }>(
+      '/media/upload',
+      { method: 'POST', body: formData }
+    );
+  },
+  list: (prefix = '', cursor?: string) => {
+    const qs = new URLSearchParams();
+    if (prefix) qs.set('prefix', prefix);
+    if (cursor) qs.set('cursor', cursor);
+    const query = qs.toString();
+    return apiFetch<{ objects: MediaObject[]; truncated: boolean; cursor: string | null }>(
+      `/media${query ? `?${query}` : ''}`
+    );
+  },
+  remove: (key: string) =>
+    apiFetch<{ key: string; status: string }>(`/media/${key.split('/').map(encodeURIComponent).join('/')}`, {
+      method: 'DELETE',
+    }),
+};
+
+export const newsletterAPI = {
+  subscribe: (email: string) =>
+    apiFetch<{ subscribed: boolean; email: string; message: string }>(
+      '/newsletter',
+      { method: 'POST', body: JSON.stringify({ email }) },
+      'none'
+    ),
+  list: (limit = 100, offset = 0) =>
+    apiFetch<{ subscribers: Array<{ id: string; email: string; createdAt: string }>; total: number }>(
+      `/newsletter?limit=${limit}&offset=${offset}`
+    ),
 };
 
 export const checkoutAPI = {

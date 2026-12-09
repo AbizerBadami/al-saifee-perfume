@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import { useStore } from '../context/StoreContext';
+import { useAuth } from '../context/AuthContext';
 import { ordersAPI } from '../lib/api';
 import type { Order } from '../types';
 import styles from './OrderTracking.module.css';
@@ -17,11 +18,33 @@ function normalizeOrder(raw: unknown): Order | null {
 export const OrderTracking: React.FC = () => {
   const [params] = useSearchParams();
   const { getOrderById } = useStore();
-  const [ref, setRef] = useState(params.get('orderId') || '');
-  const [email, setEmail] = useState('');
+  const { customer } = useAuth();
+  const urlOrderId = params.get('orderId') || '';
+  const [ref, setRef] = useState(urlOrderId);
+  const [email, setEmail] = useState(customer?.email || '');
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (customer?.email && !email) setEmail(customer.email);
+  }, [customer?.email, email]);
+
+  useEffect(() => {
+    if (!urlOrderId || !customer?.email) return;
+    let cancelled = false;
+    setBusy(true);
+    setError('');
+    ordersAPI.lookup(urlOrderId, customer.email)
+      .then((res) => {
+        if (cancelled) return;
+        const found = normalizeOrder(res);
+        if (found) setOrder(found);
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setBusy(false); });
+    return () => { cancelled = true; };
+  }, [urlOrderId, customer?.email]);
 
   const search = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -107,7 +107,7 @@ export const Checkout: React.FC = () => {
         <Link to="/shop" className={styles.back}><FiArrowLeft /> Continue shopping</Link>
         <p className="eyebrow">Checkout</p>
         <h1 className={styles.h1}>Shipping & payment</h1>
-        <p className={styles.sub}>No account needed · Secure Razorpay checkout (UPI, cards, netbanking)</p>
+        <p className={styles.sub}>Signed in as {customer?.email} · Secure Razorpay checkout (UPI, cards, netbanking)</p>
         {error && <p className="alert alert-error" role="alert" style={{ marginBottom: '1.25rem' }}>{error}</p>}
 
         <form onSubmit={pay} className={styles.layout}>
@@ -168,7 +168,9 @@ export const Checkout: React.FC = () => {
               <p className={styles.payBox}><FiLock aria-hidden="true" /> Razorpay — UPI, cards & netbanking. You&apos;ll confirm in a secure popup.</p>
               <label className={styles.policy}>
                 <input type="checkbox" checked={policy} onChange={(e) => setPolicy(e.target.checked)} required />
-                I understand that opened or unsealed attars can&apos;t be returned for hygiene reasons.
+                <span>
+                  I agree to the <Link to="/policies/terms" style={{ textDecoration: 'underline' }}>Terms</Link>, <Link to="/policies/privacy" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>, and understand that opened or unsealed attars can&apos;t be returned for hygiene reasons.
+                </span>
               </label>
             </fieldset>
           </div>

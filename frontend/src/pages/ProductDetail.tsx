@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { FiHeart, FiShoppingBag, FiArrowLeft, FiMinus, FiPlus } from 'react-icons/fi';
 import { useStore } from '../context/StoreContext';
@@ -17,6 +17,16 @@ export const ProductDetail: React.FC = () => {
   const [imgIdx, setImgIdx] = useState(0);
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    setImgIdx(0);
+    setSize('');
+    setQty(1);
+    if (product) {
+      document.title = `${product.title} — Al-Saifee Perfumes`;
+    }
+    return () => { document.title = 'Al-Saifee Perfumes — Modern Attars, Oud & Fine Fragrance'; };
+  }, [product?.id, product?.title]);
 
   if (!product) {
     return (

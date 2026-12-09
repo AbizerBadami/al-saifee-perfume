@@ -6,6 +6,7 @@
 /** Cloudflare Worker environment bindings */
 export type Bindings = {
   DB: D1Database;
+  MEDIA: R2Bucket;
   JWT_SECRET: string;
   RAZORPAY_KEY_ID: string;
   RAZORPAY_KEY_SECRET: string;

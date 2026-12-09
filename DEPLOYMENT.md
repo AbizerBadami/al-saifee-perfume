@@ -2,7 +2,7 @@
 
 ## Architecture
 - Frontend: Vite + React SPA on Cloudflare Pages (`frontend/`, SPA fallback via `public/_redirects`).
-- API: Hono Worker (`worker/src/index.ts`) + D1 (`al-saifee-db`).
+- API: Hono Worker (`worker/src/index.ts`) + D1 (`al-saifee-db`) + R2 (`al-saifee-media` bound as `MEDIA`).
 - Payments: Razorpay Orders API + Checkout.js + HMAC verification (`worker/src/routes/checkout.ts`).
 - No guest checkout: shopper accounts (`customers`), customer JWTs (`/api/customer/*`),
   server-side wishlist, orders linked to `customer_id`. Single admin JWT (`/api/auth/*`).
@@ -43,6 +43,7 @@ wrangler d1 execute al-saifee-db --remote --file=src/db/migration-0002.sql
 wrangler d1 execute al-saifee-db --remote --file=src/db/migration-0003.sql
 wrangler d1 execute al-saifee-db --remote --file=src/db/migration-0004.sql
 wrangler d1 execute al-saifee-db --remote --file=src/db/migration-0005.sql
+wrangler d1 execute al-saifee-db --remote --file=src/db/migration-0006.sql
 ```
 Backup before every migration:
 ```bash

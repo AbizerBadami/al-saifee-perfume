@@ -175,42 +175,26 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const isInWishlist = (productId: string) => wishlist.includes(productId);
 
-  // Products CRUD
+  // Products CRUD (throws on server failure so admin UI shows accurate feedback)
   const addProduct = async (productData: Omit<Product, 'id' | 'createdAt' | 'rating' | 'reviewCount'>) => {
-    try {
-      const res = await productsAPI.create(productData);
-      const created = (res as unknown as { product: Product }).product ?? (res as unknown as Product);
-      if (created && (created as Product).id) setProducts((prev) => [created as Product, ...prev]);
-    } catch {
-      // Fallback: create locally
-      const newProduct: Product = {
-        ...productData,
-        id: 'prod-' + Date.now(),
-        rating: 5.0,
-        reviewCount: 1,
-        createdAt: new Date().toISOString(),
-      };
-      setProducts((prev) => [newProduct, ...prev]);
-      console.warn('Saved product locally');
+    const res = await productsAPI.create(productData);
+    const created = (res as unknown as { product: Product }).product ?? (res as unknown as Product);
+    if (created && (created as Product).id) {
+      setProducts((prev) => [created as Product, ...prev]);
     }
   };
 
   const updateProduct = async (id: string, updates: Partial<Product>) => {
-    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...updates } : p)));
-    try {
-      await productsAPI.update(id, updates);
-    } catch (e) {
-      console.warn('Updated product locally');
-    }
+    const res = await productsAPI.update(id, updates);
+    const updated = (res as unknown as { product: Product }).product ?? (res as unknown as Product);
+    setProducts((prev) =>
+      prev.map((p) => (p.id === id ? (updated && updated.id ? updated : { ...p, ...updates }) : p))
+    );
   };
 
   const deleteProduct = async (id: string) => {
+    await productsAPI.delete(id);
     setProducts((prev) => prev.filter((p) => p.id !== id));
-    try {
-      await productsAPI.delete(id);
-    } catch (e) {
-      console.warn('Deleted product locally');
-    }
   };
 
   const saveProduct = async (productData: Partial<Product>) => {
@@ -284,29 +268,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const approveReview = async (reviewId: string) => {
+    await reviewsAPI.moderate(reviewId, 'Approved');
     setReviews((prev) => prev.map((r) => (r.id === reviewId ? { ...r, status: 'Approved' } : r)));
-    try {
-      await reviewsAPI.moderate(reviewId, 'Approved');
-    } catch (e) {}
   };
 
   const deleteReview = async (reviewId: string) => {
+    await reviewsAPI.delete(reviewId);
     setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-    try {
-      await reviewsAPI.delete(reviewId);
-    } catch (e) {}
   };
 
   // Settings
   const updateSettings = async (newSettings: Partial<StoreSettings>) => {
     const next = { ...settings, ...newSettings };
-    setSettings(next);
+    const saved = await settingsAPI.update(next);
+    setSettings(saved);
     try {
-      localStorage.setItem('alsaifee_settings', JSON.stringify(next));
+      localStorage.setItem('alsaifee_settings', JSON.stringify(saved));
+      localStorage.setItem('oud_elixir_settings', JSON.stringify(saved));
       window.dispatchEvent(new Event('alsaifee_settings'));
-    } catch {}
-    try {
-      await settingsAPI.update(next);
     } catch {}
   };
 

@@ -78,6 +78,18 @@ test_endpoint "11. Checkout verify (no customer auth -> 401)" "POST" "/api/check
 # 12. Customer me endpoint requires token
 test_endpoint "12. Customer profile GET /api/customer/me (no auth -> 401)" "GET" "/api/customer/me" 401
 
+# 13. R2 Media listing requires admin auth
+test_endpoint "13. R2 media list GET /api/media (no auth -> 401)" "GET" "/api/media" 401
+
+# 14. R2 Media upload requires admin auth
+test_endpoint "14. R2 media upload POST /api/media/upload (no auth -> 401)" "POST" "/api/media/upload" 401
+
+# 15. R2 Media missing key returns 404
+test_endpoint "15. R2 media missing object GET /api/media/nonexistent.webp -> 404" "GET" "/api/media/nonexistent.webp" 404
+
+# 16. Newsletter invalid email rejected
+test_endpoint "16. Newsletter validation POST /api/newsletter (invalid email -> 400)" "POST" "/api/newsletter" 400 '{"email":"not-an-email"}'
+
 echo "=========================================================="
 echo " Tests Complete: ${PASS_COUNT} Passed, ${FAIL_COUNT} Failed"
 echo "=========================================================="

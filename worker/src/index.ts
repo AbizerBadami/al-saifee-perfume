@@ -14,6 +14,8 @@ import settings from './routes/settings';
 import auth from './routes/auth';
 import customer from './routes/customer';
 import checkout from './routes/checkout';
+import media from './routes/media';
+import newsletter from './routes/newsletter';
 
 const app = new Hono<{ Bindings: Bindings }>();
 
@@ -78,6 +80,8 @@ app.get('/', (c) => {
       auth: '/api/auth',
       customer: '/api/customer',
       checkout: '/api/checkout',
+      media: '/api/media',
+      newsletter: '/api/newsletter',
     },
   });
 });
@@ -89,6 +93,8 @@ app.route('/api/settings', settings);
 app.route('/api/auth', auth);
 app.route('/api/customer', customer);
 app.route('/api/checkout', checkout);
+app.route('/api/media', media);
+app.route('/api/newsletter', newsletter);
 
 app.notFound((c) => {
   return c.json({ error: 'Not Found', code: 'NOT_FOUND' }, 404);

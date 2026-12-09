@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # Al-Saifee Perfumes — Automated PowerShell Smoke Test Script
 # Tests all critical endpoints against the deployed Cloudflare Worker
 # ============================================================
@@ -88,6 +88,18 @@ Run-Test -Description "11. Checkout verify (no customer auth -> 401)" -Method "P
 
 # 12. Customer me endpoint requires token
 Run-Test -Description "12. Customer profile GET /api/customer/me (no auth -> 401)" -Method "GET" -Path "/api/customer/me" -ExpectedStatus 401
+
+# 13. R2 Media listing requires admin auth
+Run-Test -Description "13. R2 media list GET /api/media (no auth -> 401)" -Method "GET" -Path "/api/media" -ExpectedStatus 401
+
+# 14. R2 Media upload requires admin auth
+Run-Test -Description "14. R2 media upload POST /api/media/upload (no auth -> 401)" -Method "POST" -Path "/api/media/upload" -ExpectedStatus 401
+
+# 15. R2 Media missing key returns 404
+Run-Test -Description "15. R2 media missing object GET /api/media/nonexistent.webp -> 404" -Method "GET" -Path "/api/media/nonexistent.webp" -ExpectedStatus 404
+
+# 16. Newsletter invalid email rejected
+Run-Test -Description "16. Newsletter validation POST /api/newsletter (invalid email -> 400)" -Method "POST" -Path "/api/newsletter" -ExpectedStatus 400 -Body '{"email":"not-an-email"}'
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host " Tests Complete: $passCount Passed, $failCount Failed" -ForegroundColor Cyan

@@ -21,6 +21,9 @@ import { Register } from './pages/Register';
 import { Account } from './pages/Account';
 import { AdminLogin } from './pages/AdminLogin';
 import { AdminDashboard } from './pages/AdminDashboard';
+import { PolicyPage } from './pages/PolicyPage';
+import { Contact } from './pages/Contact';
+import { NotFound } from './pages/NotFound';
 import { useAuth } from './context/AuthContext';
 
 function ScrollToTop() {
@@ -73,9 +76,11 @@ export function App() {
                     <Route path="/account" element={<RequireCustomer><Account /></RequireCustomer>} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/policies/:slug" element={<PolicyPage />} />
                     <Route path="/admin/login" element={<AdminLogin />} />
                     <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>} />
-                    <Route path="*" element={<Home />} />
+                    <Route path="*" element={<NotFound />} />
                   </Routes>
                 </main>
                 <Footer />
