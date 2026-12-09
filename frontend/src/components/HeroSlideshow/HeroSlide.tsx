@@ -1,4 +1,4 @@
-// HeroSlide.tsx — renders an individual editorial split-stage slide.
+// HeroSlide.tsx — Full-bleed background slide with contained 1200px editorial overlay.
 
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -24,50 +24,50 @@ export const HeroSlide: React.FC<Props> = ({ slide, index, active, priority }) =
       aria-label={`${index + 1}: ${slide.heading}`}
       aria-hidden={!active}
     >
-      {/* Left: Editorial copy column */}
-      <div className={styles.copy}>
-        <p className={styles.eyebrow}>
-          <span className={styles.eyebrowLine} aria-hidden="true" />
-          {slide.eyebrow}
-        </p>
-
-        <HeadingTag className={styles.heading}>{slide.heading}</HeadingTag>
-
-        <p className={styles.sub}>{slide.subheading}</p>
-
-        <div className={styles.ctaRow}>
-          <Link
-            to={slide.ctaTo}
-            className={styles.ctaPrimary}
-            tabIndex={active ? 0 : -1}
-          >
-            <span>{slide.ctaLabel}</span>
-            <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
-          </Link>
-          {slide.ctaSecondaryLabel && slide.ctaSecondaryTo && (
-            <Link
-              to={slide.ctaSecondaryTo}
-              className={styles.ctaSecondary}
-              tabIndex={active ? 0 : -1}
-            >
-              {slide.ctaSecondaryLabel}
-            </Link>
-          )}
-        </div>
+      {/* Full-bleed screen-width image layer */}
+      <div className={styles.bg}>
+        <img
+          src={slide.image}
+          alt={slide.imageAlt}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'low'}
+          referrerPolicy="no-referrer"
+          decoding="async"
+        />
+        <div className={styles.scrim} aria-hidden="true" />
       </div>
 
-      {/* Right: Unobstructed editorial product showcase */}
-      <div className={styles.mediaWrap}>
-        <div className={styles.mediaFrame}>
-          <img
-            src={slide.image}
-            alt={slide.imageAlt}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchPriority={priority ? 'high' : 'low'}
-            referrerPolicy="no-referrer"
-            decoding="async"
-          />
-          <div className={styles.mediaVignette} aria-hidden="true" />
+      {/* Properly aligned 1200px editorial container */}
+      <div className={styles.container}>
+        <div className={styles.copy}>
+          <p className={styles.eyebrow}>
+            <span className={styles.eyebrowLine} aria-hidden="true" />
+            {slide.eyebrow}
+          </p>
+
+          <HeadingTag className={styles.heading}>{slide.heading}</HeadingTag>
+
+          <p className={styles.sub}>{slide.subheading}</p>
+
+          <div className={styles.ctaRow}>
+            <Link
+              to={slide.ctaTo}
+              className={styles.ctaPrimary}
+              tabIndex={active ? 0 : -1}
+            >
+              <span>{slide.ctaLabel}</span>
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </Link>
+            {slide.ctaSecondaryLabel && slide.ctaSecondaryTo && (
+              <Link
+                to={slide.ctaSecondaryTo}
+                className={styles.ctaSecondary}
+                tabIndex={active ? 0 : -1}
+              >
+                {slide.ctaSecondaryLabel}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </div>

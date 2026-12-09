@@ -1,6 +1,4 @@
-// useCarousel.ts — custom hook for HeroSlideshow
-// Handles: auto-advance (resetting timer on manual nav), pause-on-hover/focus,
-// swipe/drag without hijacking clicks, keyboard Left/Right navigation, and reduced-motion.
+// useCarousel.ts — Automatic, swipeable, keyboard-accessible carousel hook.
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { SLIDE_INTERVAL_MS } from './constants';
@@ -8,7 +6,7 @@ import { SLIDE_INTERVAL_MS } from './constants';
 export interface UseCarouselReturn {
   current: number;
   total: number;
-  isAnimating: boolean;
+  isPaused: boolean;
   reducedMotion: boolean;
   goTo: (index: number) => void;
   next: () => void;
@@ -27,7 +25,6 @@ const DRAG_THRESHOLD = 45;
 
 export function useCarousel(total: number): UseCarouselReturn {
   const [current, setCurrent] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -40,12 +37,8 @@ export function useCarousel(total: number): UseCarouselReturn {
     (index: number) => {
       const target = ((index % total) + total) % total;
       setCurrent(target);
-      if (!reducedMotion) {
-        setIsAnimating(true);
-        setTimeout(() => setIsAnimating(false), 500);
-      }
     },
-    [total, reducedMotion],
+    [total],
   );
 
   const next = useCallback(() => goTo(current + 1), [goTo, current]);
@@ -54,14 +47,14 @@ export function useCarousel(total: number): UseCarouselReturn {
   const pause = useCallback(() => setIsPaused(true), []);
   const resume = useCallback(() => setIsPaused(false), []);
 
-  // Auto-advance — resets cleanly whenever `current` or `isPaused` changes
+  // Automatic progression — always advances every SLIDE_INTERVAL_MS unless paused via keyboard/control focus
   useEffect(() => {
-    if (reducedMotion || isPaused || total <= 1) return;
+    if (isPaused || total <= 1) return;
     const id = setTimeout(() => {
       setCurrent((c) => (c + 1) % total);
     }, SLIDE_INTERVAL_MS);
     return () => clearTimeout(id);
-  }, [current, isPaused, total, reducedMotion]);
+  }, [current, isPaused, total]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -76,7 +69,6 @@ export function useCarousel(total: number): UseCarouselReturn {
     [next, prev],
   );
 
-  // Swipe handlers without setPointerCapture so links/buttons always remain clickable
   const onPointerDown = useCallback((e: React.PointerEvent) => {
     const target = e.target as HTMLElement | null;
     if (target?.closest('a, button')) {
@@ -106,7 +98,7 @@ export function useCarousel(total: number): UseCarouselReturn {
   return {
     current,
     total,
-    isAnimating,
+    isPaused,
     reducedMotion,
     goTo,
     next,

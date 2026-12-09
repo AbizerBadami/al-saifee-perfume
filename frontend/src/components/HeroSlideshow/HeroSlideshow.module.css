@@ -1,46 +1,45 @@
-/* HeroSlideshow.module.css — Restrained-luxury hero stage & trust strip */
+/* HeroSlideshow.module.css — Full-screen-width automatic carousel + HUD + trust bar */
 
 .heroRoot {
   width: 100%;
 }
 
-.stageWrap {
+.viewport {
   position: relative;
-  background: radial-gradient(
-      ellipse 80% 70% at 85% 20%,
-      color-mix(in srgb, var(--accent) 9%, transparent),
-      transparent 70%
-    ),
-    var(--bg-secondary);
+  width: 100%;
+  background: #121110;
   border-bottom: 1px solid var(--line);
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y pinch-zoom;
 }
 
-.container {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: clamp(2rem, 4vw, 3.25rem) 1.25rem clamp(1.5rem, 3vw, 2rem);
-}
-
-.stage {
+.track {
   position: relative;
   width: 100%;
-  min-height: 410px;
-  display: flex;
-  align-items: center;
+  height: clamp(500px, 68vh, 660px);
 }
 
-/* ── Bottom Controls Bar ──────────────────────────────────────── */
-.controls {
+/* ── Bottom HUD Overlay (aligned to 1200px --container) ───────── */
+.hudWrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hud {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 1.25rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+  pointer-events: auto;
 }
 
 .counter {
@@ -49,14 +48,14 @@
   gap: 0.25rem;
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
+  color: rgba(246, 243, 236, 0.65);
+  letter-spacing: 0.05em;
   min-width: 48px;
 }
 
 .counterCurrent {
   font-weight: 700;
-  color: var(--text-primary);
+  color: #ffffff;
 }
 
 .counterSep {
@@ -75,7 +74,7 @@
 .dot {
   position: relative;
   width: 24px;
-  height: 24px;
+  height: 28px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -90,20 +89,20 @@
   width: 100%;
   height: 3.5px;
   border-radius: 999px;
-  background: var(--line-strong);
+  background: rgba(246, 243, 236, 0.35);
   transition: background 0.2s ease;
 }
 
 .dot:hover::after {
-  background: var(--text-muted);
+  background: rgba(246, 243, 236, 0.72);
 }
 
 .dot.dotActive {
-  width: 40px;
+  width: 42px;
 }
 
 .dot.dotActive::after {
-  background: var(--accent);
+  background: #dec28a;
 }
 
 .arrows {
@@ -116,39 +115,58 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--bg-card);
-  border: 1px solid var(--line-strong);
-  color: var(--text-primary);
+  background: rgba(18, 16, 14, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(246, 243, 236, 0.28);
+  color: #f6f3ec;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .arrowBtn:hover {
-  border-color: var(--text-primary);
-  background: var(--bg-primary);
+  border-color: #ffffff;
+  background: rgba(18, 16, 14, 0.8);
   transform: translateY(-1px);
 }
 
-/* ── Subtle Bottom Progress Bar ───────────────────────────────── */
+/* ── Auto-Advance Progress Bar ────────────────────────────────── */
 .progressTrack {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background: transparent;
-  overflow: hidden;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  z-index: 6;
   pointer-events: none;
 }
 
 .progressBar {
+  width: 100%;
   height: 100%;
-  background: var(--accent);
-  transition: width 0.1s linear;
+  background: #dec28a;
+  transform-origin: left center;
+  animation-name: progressFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.progressPaused {
+  animation-play-state: paused;
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* ── Trust Strip ──────────────────────────────────────────────── */
@@ -211,13 +229,12 @@
 
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .container {
-    padding: 1.5rem 1.25rem 1.25rem;
+  .track {
+    height: clamp(460px, 64vh, 560px);
   }
 
-  .stage {
-    min-height: 0;
-    align-items: flex-start;
+  .hud {
+    padding: 0 1.25rem 1rem;
   }
 
   .trustStrip {
@@ -237,8 +254,17 @@
 }
 
 @media (max-width: 560px) {
-  .container {
-    padding: 1.25rem 1rem 1rem;
+  .track {
+    height: clamp(450px, 72vh, 520px);
+  }
+
+  .hud {
+    padding: 0 1rem 0.9rem;
+  }
+
+  .arrowBtn {
+    width: 36px;
+    height: 36px;
   }
 
   .trustStrip {
